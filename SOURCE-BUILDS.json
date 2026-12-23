@@ -1,0 +1,270 @@
+{
+  "schema": "wkeep.source-build-reference.v1",
+  "stage": "unreleased-reference",
+  "module": "github.com/xpotato-dev/wkeep",
+  "license": {
+    "spdx": "Apache-2.0",
+    "file": "LICENSE",
+    "sha256": "c1d1a38c99c48ccad170890ade6066e2e240bb6ce59861d4eb7f672eddd2a4c6",
+    "goRuntimeLicenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "goRuntimePatentsSha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+  },
+  "artifacts": [
+    {
+      "variant": "cooperative-cli",
+      "os": "linux",
+      "arch": "amd64",
+      "file": "wkeep",
+      "sourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "sourceTree": "27cffcca8d348a65ac2483109792eb28481dfc8c",
+      "cliVersion": "0.1.0-stage.3",
+      "entry": ".",
+      "size": 4426088,
+      "sha256": "e0d20356419d986de9de90caa51786adcf37555b4c73fa4221a5182d9775bc38",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "linux",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "recorded-exact-prior-linux-build-command-not-rebuilt-in-this-review",
+      "publisherSignature": false,
+      "releaseApproved": false,
+      "pairedPreviewSourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "retainedFromEarlierPair": false
+    },
+    {
+      "variant": "cooperative-cli",
+      "os": "windows",
+      "arch": "amd64",
+      "file": "wkeep.exe",
+      "sourceRevision": "e868b0cf0f82755d8728bd7be36a143ba4384f78",
+      "sourceTree": "9bf99bddab4b02d5e10c9f5ca65db5dd2000586a",
+      "cliVersion": "0.1.0-stage.3",
+      "entry": ".",
+      "size": 4569088,
+      "sha256": "ef73a9d4fbefdc30a60568fa1ba2642879514940633f6a14f56e7236a13da01b",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "windows",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "documented-preview-command-and-observed-embedded-build-info-exact-original-invocation-not-preserved",
+      "publisherSignature": false,
+      "releaseApproved": false,
+      "pairedPreviewSourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "retainedFromEarlierPair": true
+    },
+    {
+      "variant": "cooperative-fixed-arithmetic-helper",
+      "os": "windows",
+      "arch": "amd64",
+      "file": "wkeep-cooperative-arithmetic.exe",
+      "sourceRevision": "e868b0cf0f82755d8728bd7be36a143ba4384f78",
+      "sourceTree": "9bf99bddab4b02d5e10c9f5ca65db5dd2000586a",
+      "cliVersion": null,
+      "entry": "./cmd/cooperative-arithmetic",
+      "size": 4332032,
+      "sha256": "0361407be2342f811b6df2d84ebf90159818c51a9d838ccae96ff70228d46a70",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep/cmd/cooperative-arithmetic",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "windows",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "documented-preview-command-and-observed-embedded-build-info-exact-original-invocation-not-preserved",
+      "publisherSignature": false,
+      "releaseApproved": false,
+      "pairedPreviewSourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "retainedFromEarlierPair": true
+    },
+    {
+      "variant": "cooperative-fixed-git-helper",
+      "os": "windows",
+      "arch": "amd64",
+      "file": "wkeep-cooperative-git.exe",
+      "sourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "sourceTree": "27cffcca8d348a65ac2483109792eb28481dfc8c",
+      "cliVersion": null,
+      "entry": "./cmd/cooperative-git",
+      "size": 4408320,
+      "sha256": "a2cc97f275a7e436a6fd72ba1595f1dfe58166080c252cc6e89735de2f5533bd",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep/cmd/cooperative-git",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "windows",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "documented-preview-command-and-observed-embedded-build-info-exact-original-invocation-not-preserved",
+      "publisherSignature": false,
+      "releaseApproved": false,
+      "pairedPreviewSourceRevision": "7050c931a328eb647f26462d6c47152e14862571",
+      "retainedFromEarlierPair": false
+    },
+    {
+      "variant": "inspection",
+      "os": "linux",
+      "arch": "amd64",
+      "file": "wkeep",
+      "sourceRevision": "974f26cbc769ef99349aa311ff60567ecb8a975a",
+      "sourceTree": "32ac090afb5ce50fad23f2a745329dcde65ba3e5",
+      "cliVersion": "0.1.0-stage.3",
+      "entry": ".",
+      "size": 4222866,
+      "sha256": "3d6f0bee2029295d63b13bbb269e165969d44e26b7be80fdd1cb7bdc5928a2a8",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-mod=readonly",
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "linux",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "recorded-in-prior-standalone-build-metadata-not-rebuilt-in-this-review",
+      "publisherSignature": false,
+      "releaseApproved": false
+    },
+    {
+      "variant": "inspection",
+      "os": "windows",
+      "arch": "amd64",
+      "file": "wkeep.exe",
+      "sourceRevision": "974f26cbc769ef99349aa311ff60567ecb8a975a",
+      "sourceTree": "32ac090afb5ce50fad23f2a745329dcde65ba3e5",
+      "cliVersion": "0.1.0-stage.3",
+      "entry": ".",
+      "size": 4325376,
+      "sha256": "c90de639dcf22d43f509b43cbdfe91329864a88c8086caf5cf592c11d18d9d59",
+      "goToolchain": "go1.26.8",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOAMD64": "v1"
+      },
+      "flags": [
+        "-mod=readonly",
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "buildTags": [],
+      "buildInfo": {
+        "version": "go1.26.8",
+        "entry": "github.com/xpotato-dev/wkeep",
+        "module": "github.com/xpotato-dev/wkeep",
+        "settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOOS": "windows",
+          "GOAMD64": "v1"
+        }
+      },
+      "recipeEvidence": "recorded-in-prior-standalone-build-metadata-not-rebuilt-in-this-review",
+      "publisherSignature": false,
+      "releaseApproved": false
+    }
+  ]
+}

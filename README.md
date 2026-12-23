@@ -1,6 +1,6 @@
 # Wkeep Go preview
 
-Wkeep inspects local workspaces without changing them. Use it to see what
+By default Wkeep inspects local workspaces without changing them. Use it to see what
 the inspection mode can report before deciding what to keep. For a Git
 worktree you name explicitly, it can report staged changes and HEAD state,
 but it always advises keeping the worktree.
@@ -73,3 +73,9 @@ still exists, that a process started or stopped, or that cleanup is safe. The
 query never changes the ledger and has no execution or cleanup authority.
 
 Optional preview: [cooperative local workspaces](COOPERATIVE.md) (single-user registration/inspection; no execution or cleanup authority).
+
+The source revisions, build variants and checksums for the retained preview
+artifacts are documented in [Reproducing the previews](REPRODUCING.md) and
+[SOURCE-BUILDS.json](SOURCE-BUILDS.json). The inspection and cooperative
+artifacts are not interchangeable, even when their CLI version strings match.
+These are unreleased reference artifacts, not published downloads.
