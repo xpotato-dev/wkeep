@@ -450,3 +450,7 @@ func (c *isolatedChild) identity() (objectID, error) {
 	}
 	return id, nil
 }
+
+// Kept unsupported until Windows can provide the same held-object launch proof.
+func supportsChildObservation() bool                                  { return false }
+func (m *isolatedBegin) currentChild(name string, want objectID) bool { return false }

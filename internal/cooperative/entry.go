@@ -13,6 +13,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -24,16 +25,21 @@ type selected struct {
 	Root   string
 	Anchor boundary
 }
+type observedChild struct {
+	Volume string `json:"device"`
+	Inode  string `json:"inode"`
+}
 type output struct {
-	Schema             string `json:"schema"`
-	State              string `json:"state"`
-	WorkID             string `json:"work_id,omitempty"`
-	Stage              string `json:"durable_stage,omitempty"`
-	Replayed           bool   `json:"replayed,omitempty"`
-	Preserve           bool   `json:"preserve"`
-	HubBinding         string `json:"hub_binding"`
-	ExecutionPermitted bool   `json:"execution_permitted"`
-	ApplyAvailable     bool   `json:"apply_available"`
+	Child              *observedChild `json:"observed_child,omitempty"`
+	Schema             string         `json:"schema"`
+	State              string         `json:"state"`
+	WorkID             string         `json:"work_id,omitempty"`
+	Stage              string         `json:"durable_stage,omitempty"`
+	Replayed           bool           `json:"replayed,omitempty"`
+	Preserve           bool           `json:"preserve"`
+	HubBinding         string         `json:"hub_binding"`
+	ExecutionPermitted bool           `json:"execution_permitted"`
+	ApplyAvailable     bool           `json:"apply_available"`
 }
 
 func markerScope(f *os.File) string {
@@ -193,7 +199,7 @@ func (s snap) EntryForRequest(id string) (workstatus.Entry, bool, error) {
 	}
 	return workstatus.Entry{WorkID: i.Request.WorkID, RequestID: id, Stage: string(stage)}, true, nil
 }
-func operate(loc, verb, work, expected, requestID string, o *output) error {
+func operate(loc, verb, work, expected, requestID string, observeChild bool, o *output) error {
 	sel, e := load(loc, expected)
 	if e != nil {
 		return e
@@ -224,6 +230,7 @@ func operate(loc, verb, work, expected, requestID string, o *output) error {
 		return nil
 	}
 	var w workstatus.Result
+	var childID objectID
 	cap, e := m.withFence(func(held) receipt {
 		r, x := m.readIsolated()
 		if x != nil || r.Anchor != sel.Anchor {
@@ -244,6 +251,16 @@ func operate(loc, verb, work, expected, requestID string, o *output) error {
 		if x != nil || w.WorkID != work || !m.check() {
 			return hold("unknown")
 		}
+		if observeChild {
+			if requestID == "" || w.Stage != workstatus.Bound {
+				return hold("unbound-child")
+			}
+			b, ok := r.Children[requestID]
+			if !ok || !m.currentChild(targetName(work), b.Child) || !m.check() {
+				return hold("different-child")
+			}
+			childID = b.Child
+		}
 		if w.Stage == workstatus.Absent {
 			obs, x := m.observeTarget(targetName(work))
 			if x != nil || obs != absent {
@@ -256,6 +273,9 @@ func operate(loc, verb, work, expected, requestID string, o *output) error {
 		return errors.New("unknown")
 	}
 	o.WorkID = work
+	if observeChild {
+		o.Child = &observedChild{strconv.FormatUint(childID.Volume, 10), strconv.FormatUint(childID.Low, 10)}
+	}
 	if w.Stage == workstatus.Absent {
 		o.State = "not-recorded"
 	} else {
@@ -302,6 +322,14 @@ func Command(a []string, out io.Writer) int {
 	case "register", "status":
 		expected := ""
 		requestID := ""
+		observeChild := false
+		if a[0] == "status" && len(a) == 9 && a[7] == "--observe-child" && a[8] == "--json" {
+			if !supportsChildObservation() {
+				return emit(3)
+			}
+			observeChild = true
+			a = append(a[:7], a[8])
+		}
 		if len(a) == 8 && a[3] == "--selection-sha256" && a[5] == "--request-id" && a[7] == "--json" {
 			if !workstatus.ValidID(a[6]) || a[6] == a[2] {
 				return emit(2)
@@ -320,7 +348,7 @@ func Command(a []string, out io.Writer) int {
 		if len(a) != 4 || a[1] != "--work-id" || !workstatus.ValidID(a[2]) || a[3] != "--json" {
 			return emit(2)
 		}
-		if operate(loc, a[0], a[2], expected, requestID, &o) != nil {
+		if operate(loc, a[0], a[2], expected, requestID, observeChild, &o) != nil {
 			return emit(3)
 		}
 		return emit(0)

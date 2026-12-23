@@ -238,3 +238,19 @@ func (c *isolatedChild) identity() (objectID, error) {
 	}
 	return c.member.id, nil
 }
+
+// A read only proof of the current named child while the native journal fence
+// is held. This is not a durable lease; the caller must independently retain
+// the same physical directory for any later authorized use.
+func supportsChildObservation() bool { return true }
+func (m *isolatedBegin) currentChild(name string, want objectID) bool {
+	if !m.held || !safeIsolatedName(name) || !validChildID(m.authority, want) {
+		return false
+	}
+	p, e := openMemberAt(memberFD(m.pool), name, syscall.O_RDONLY|syscall.O_DIRECTORY)
+	if e != nil {
+		return false
+	}
+	defer p.file.Close()
+	return p.id == want && ownedMember(p, true)
+}
