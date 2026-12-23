@@ -193,7 +193,7 @@ func (s snap) EntryForRequest(id string) (workstatus.Entry, bool, error) {
 	}
 	return workstatus.Entry{WorkID: i.Request.WorkID, RequestID: id, Stage: string(stage)}, true, nil
 }
-func operate(loc, verb, work, expected string, o *output) error {
+func operate(loc, verb, work, expected, requestID string, o *output) error {
 	sel, e := load(loc, expected)
 	if e != nil {
 		return e
@@ -212,7 +212,11 @@ func operate(loc, verb, work, expected string, o *output) error {
 		return os.ErrPermission
 	}
 	if verb == "register" {
-		r := coordinate(m, sel.Anchor, request{sel.Anchor.Scope, work, work, begin})
+		id := requestID
+		if id == "" {
+			id = work
+		}
+		r := coordinate(m, sel.Anchor, request{sel.Anchor.Scope, work, id, begin})
 		if r.Status != "begun" && r.Status != "recorded" {
 			return errors.New("registration not confirmed")
 		}
@@ -224,6 +228,17 @@ func operate(loc, verb, work, expected string, o *output) error {
 		r, x := m.readIsolated()
 		if x != nil || r.Anchor != sel.Anchor {
 			return hold("unknown")
+		}
+		// A caller with a particular reservation may never observe another
+		// request's history as its own. Check both directions in the same
+		// authenticated local journal snapshot held by this fence.
+		if requestID != "" {
+			if prior, found := r.Work[work]; found && prior != requestID {
+				return hold("foreign-work-history")
+			}
+			if prior, found := r.Requests[requestID]; found && prior.Request.WorkID != work {
+				return hold("foreign-request-history")
+			}
 		}
 		w, x = workstatus.Observe(snap{r}, work)
 		if x != nil || w.WorkID != work || !m.check() {
@@ -286,6 +301,14 @@ func Command(a []string, out io.Writer) int {
 		return emit(0)
 	case "register", "status":
 		expected := ""
+		requestID := ""
+		if len(a) == 8 && a[3] == "--selection-sha256" && a[5] == "--request-id" && a[7] == "--json" {
+			if !workstatus.ValidID(a[6]) || a[6] == a[2] {
+				return emit(2)
+			}
+			requestID = a[6]
+			a = []string{a[0], a[1], a[2], a[3], a[4], a[7]}
+		}
 		if len(a) == 6 && a[3] == "--selection-sha256" && a[5] == "--json" {
 			decoded, er := hex.DecodeString(a[4])
 			if er != nil || len(decoded) != sha256.Size || hex.EncodeToString(decoded) != a[4] {
@@ -297,7 +320,7 @@ func Command(a []string, out io.Writer) int {
 		if len(a) != 4 || a[1] != "--work-id" || !workstatus.ValidID(a[2]) || a[3] != "--json" {
 			return emit(2)
 		}
-		if operate(loc, a[0], a[2], expected, &o) != nil {
+		if operate(loc, a[0], a[2], expected, requestID, &o) != nil {
 			return emit(3)
 		}
 		return emit(0)
