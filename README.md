@@ -56,3 +56,18 @@ the request, create a directory, or start a process. The tag does not enable
 
 Run `wkeep --help` for command arguments. See [LICENSE](LICENSE) for the
 license text.
+
+## Read the registration history for one work ID
+
+`wkeep status --work-id ID --json` is a separate, read-only query. The existing
+`wkeep status --json` still reports inspection capability, not an enrollment.
+A manager bound to this Wkeep process must already have authenticated the caller
+and scoped its read capability to the selected ledger and permitted work ID. No
+file path, environment variable or JSON input supplies that authority. The stock
+CLI has no manager installed: its answer is `unknown` (exit 3), never “absent”.
+
+Only a successful lookup under the same verified scope can report
+`not-recorded`, or `recorded` with `reserved-unresolved` or `bound-unresolved`.
+A bound record describes prior registration. It does not establish that a path
+still exists, that a process started or stopped, or that cleanup is safe. The
+query never changes the ledger and has no execution or cleanup authority.
