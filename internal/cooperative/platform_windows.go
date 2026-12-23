@@ -451,6 +451,20 @@ func (c *isolatedChild) identity() (objectID, error) {
 	return id, nil
 }
 
-// Kept unsupported until Windows can provide the same held-object launch proof.
-func supportsChildObservation() bool                                  { return false }
-func (m *isolatedBegin) currentChild(name string, want objectID) bool { return false }
+// Serve the same existing journal identity and the full native FileIdInfo.
+// No persisted old journal identity is widened or rewritten.
+func supportsChildObservation() bool { return ordinaryWindowsToken() }
+func (m *isolatedBegin) currentChild(name string, want objectID) (observedChild, bool) {
+	if !m.held || !safeIsolatedName(name) || !validChildID(m.authority, want) {
+		return observedChild{}, false
+	}
+	f, e := mWinOpen(m.pool.file, name, true, ntDirAccess)
+	if e != nil {
+		return observedChild{}, false
+	}
+	defer f.file.Close()
+	if f.id != want || !winIsolatedACL(f.file, m.owner) {
+		return observedChild{}, false
+	}
+	return fullWindowsChild(f.file)
+}

@@ -243,14 +243,14 @@ func (c *isolatedChild) identity() (objectID, error) {
 // is held. This is not a durable lease; the caller must independently retain
 // the same physical directory for any later authorized use.
 func supportsChildObservation() bool { return true }
-func (m *isolatedBegin) currentChild(name string, want objectID) bool {
+func (m *isolatedBegin) currentChild(name string, want objectID) (observedChild, bool) {
 	if !m.held || !safeIsolatedName(name) || !validChildID(m.authority, want) {
-		return false
+		return observedChild{}, false
 	}
 	p, e := openMemberAt(memberFD(m.pool), name, syscall.O_RDONLY|syscall.O_DIRECTORY)
 	if e != nil {
-		return false
+		return observedChild{}, false
 	}
 	defer p.file.Close()
-	return p.id == want && ownedMember(p, true)
+	return observedChild{Volume: strconv.FormatUint(want.Volume, 10), Inode: strconv.FormatUint(want.Low, 10)}, p.id == want && ownedMember(p, true)
 }

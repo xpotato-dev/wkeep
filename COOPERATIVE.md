@@ -20,3 +20,29 @@ Windows x64 requires local NTFS; private access is applied only to *new* directo
 The selected files are not confidential from your own OS account. The internal anchor detects common substitutions but cannot defeat same-user tampering with the receipt and the ledger together. A corrupt or incomplete setup must be preserved for manual inspection. Do not point this preview at a real Wkeep store, existing Runner directory or home/config directory.
 
 For reviewers, build the normal executable. `python testdata/cooperative/accept.py <executable> [private-scratch-parent]` performs black-box checks against temporary, separated homes and roots only. Python is not part of the product. Native local registration reuses the prior Go coordinator, append-journal and Windows/Linux object/fence checks, without importing its synthetic launch hooks, test supervisor or inherited fixture authority. The single-record read projection is shared with the previous Go status implementation, but this result is explicitly cooperative, not independently vouched for.
+
+### Separate optional Windows arithmetic handoff
+
+This private paired preview supports an additional `status` read with
+`--selection-sha256 <digest> --request-id <id> --observe-child --json` under a
+normal non-elevated Windows x64 token. It proves the exact existing bound
+child under the NTFS native fence without granting permission to start.
+It retains the existing 64-bit NTFS journal identity and also obtains the
+full native FileIdInfo from that same open Windows object. No old journal
+record is widened or rewritten.
+
+The independently built sibling `wkeep-cooperative-arithmetic.exe` is used
+by the explicitly enabled Hub arithmetic pilot only. Build it from
+`./cmd/cooperative-arithmetic` on Windows using the same fixed Go SDK.
+It retains the original object and every directory in its path with
+delete sharing denied. After the authenticated Hub Runner has obtained its
+fresh one-shot start acknowledgement, the enclosing same-user Runner sends
+one bounded arithmetic list. The fixed helper launches only itself in
+child mode with a specifically inherited directory handle; the child checks
+the full NTFS identity of that handle and its actual current directory.
+It performs no shell commands, writes no workspace files, holds no
+independent approval keys and offers no cleanup operation. Normal Wkeep
+registration and status never run a process. The helper's same-account
+pipe is correlation, not an independent security or permission boundary.
+Generic process execution, adversarial same-SID tampering and power-loss
+durability are outside this preview.

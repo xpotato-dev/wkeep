@@ -13,7 +13,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 )
 
@@ -26,8 +25,10 @@ type selected struct {
 	Anchor boundary
 }
 type observedChild struct {
-	Volume string `json:"device"`
-	Inode  string `json:"inode"`
+	Volume       string `json:"device"`
+	Inode        string `json:"inode"`
+	VolumeSerial string `json:"volume_serial,omitempty"`
+	FileID       string `json:"file_id,omitempty"`
 }
 type output struct {
 	Child              *observedChild `json:"observed_child,omitempty"`
@@ -230,7 +231,7 @@ func operate(loc, verb, work, expected, requestID string, observeChild bool, o *
 		return nil
 	}
 	var w workstatus.Result
-	var childID objectID
+	var childProof observedChild
 	cap, e := m.withFence(func(held) receipt {
 		r, x := m.readIsolated()
 		if x != nil || r.Anchor != sel.Anchor {
@@ -256,10 +257,11 @@ func operate(loc, verb, work, expected, requestID string, observeChild bool, o *
 				return hold("unbound-child")
 			}
 			b, ok := r.Children[requestID]
-			if !ok || !m.currentChild(targetName(work), b.Child) || !m.check() {
+			child, matched := m.currentChild(targetName(work), b.Child)
+			if !ok || !matched || !m.check() {
 				return hold("different-child")
 			}
-			childID = b.Child
+			childProof = child
 		}
 		if w.Stage == workstatus.Absent {
 			obs, x := m.observeTarget(targetName(work))
@@ -274,7 +276,7 @@ func operate(loc, verb, work, expected, requestID string, observeChild bool, o *
 	}
 	o.WorkID = work
 	if observeChild {
-		o.Child = &observedChild{strconv.FormatUint(childID.Volume, 10), strconv.FormatUint(childID.Low, 10)}
+		o.Child = &childProof
 	}
 	if w.Stage == workstatus.Absent {
 		o.State = "not-recorded"
