@@ -71,3 +71,5 @@ Only a successful lookup under the same verified scope can report
 A bound record describes prior registration. It does not establish that a path
 still exists, that a process started or stopped, or that cleanup is safe. The
 query never changes the ledger and has no execution or cleanup authority.
+
+Optional preview: [cooperative local workspaces](COOPERATIVE.md) (single-user registration/inspection; no execution or cleanup authority).

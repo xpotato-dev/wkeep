@@ -1,6 +1,7 @@
 package main
 
 import (
+ "github.com/xpotato-dev/wkeep/internal/cooperative"
  "encoding/json"
  "errors"
  "io"
@@ -50,6 +51,7 @@ type beginStartup struct{
 // never accepted as evidence of a trusted launcher. Both built-in startups
 // in this patch leave it nil. The fixture test can inject a typed implementation.
 func runWithBegin(argv []string,in io.Reader,out,errw io.Writer,start beginStartup)int{
+ if len(argv)>0 && argv[0]=="cooperative" {return cooperative.Command(argv[1:],out)}
  if workQuery(argv){return workReadCommand(argv,out,start.permittedWorkID,start.workRead)}
  if !start.optedIn||len(argv)==0||argv[0]!="begin"{
   return run(argv,in,out,errw)
