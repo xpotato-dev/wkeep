@@ -5,6 +5,7 @@ package cooperative
 import (
 	"bytes"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -145,7 +146,7 @@ func disjoint(a, b string) bool {
 	}
 	return !nested(a, b) && !nested(b, a)
 }
-func load(loc string) (selected, error) {
+func load(loc, expected string) (selected, error) {
 	d, e := rootDir(loc, false)
 	if e != nil {
 		return selected{}, e
@@ -159,6 +160,12 @@ func load(loc string) (selected, error) {
 	b, e := io.ReadAll(io.LimitReader(f, 8193))
 	if e != nil || len(b) == 0 || len(b) > 8192 {
 		return selected{}, os.ErrInvalid
+	}
+	if expected != "" {
+		got := sha256.Sum256(b)
+		if hex.EncodeToString(got[:]) != expected {
+			return selected{}, os.ErrPermission
+		}
 	}
 	var sel selected
 	if e = json.Unmarshal(b, &sel); e != nil {
@@ -186,8 +193,8 @@ func (s snap) EntryForRequest(id string) (workstatus.Entry, bool, error) {
 	}
 	return workstatus.Entry{WorkID: i.Request.WorkID, RequestID: id, Stage: string(stage)}, true, nil
 }
-func operate(loc, verb, work string, o *output) error {
-	sel, e := load(loc)
+func operate(loc, verb, work, expected string, o *output) error {
+	sel, e := load(loc, expected)
 	if e != nil {
 		return e
 	}
@@ -278,10 +285,19 @@ func Command(a []string, out io.Writer) int {
 		o.State = "initialized"
 		return emit(0)
 	case "register", "status":
+		expected := ""
+		if len(a) == 6 && a[3] == "--selection-sha256" && a[5] == "--json" {
+			decoded, er := hex.DecodeString(a[4])
+			if er != nil || len(decoded) != sha256.Size || hex.EncodeToString(decoded) != a[4] {
+				return emit(2)
+			}
+			expected = a[4]
+			a = []string{a[0], a[1], a[2], a[5]}
+		}
 		if len(a) != 4 || a[1] != "--work-id" || !workstatus.ValidID(a[2]) || a[3] != "--json" {
 			return emit(2)
 		}
-		if operate(loc, a[0], a[2], &o) != nil {
+		if operate(loc, a[0], a[2], expected, &o) != nil {
 			return emit(3)
 		}
 		return emit(0)
